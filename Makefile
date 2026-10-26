@@ -3,7 +3,7 @@ default: deps
 
 deps:
 	npm install
-	cargo install mdbook --version=0.5.2
+	cargo install mdbook --version=0.5.4
 
 watch: default
 	mdbook watch
