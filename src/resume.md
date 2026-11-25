@@ -19,26 +19,40 @@
         margin: 0.5in;
     }
 }
-</style>
-
-
-# Tavian Barnes
-
-<style>
 #bio {
-    display: flex;
-    flex-direction: row-reverse;
-    gap: 3em;
-    margin-bottom: 1em;
-    p {
-        flex: 1;
-        margin: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+        "name   contact"
+        "skills contact";
+    column-gap: 3em;
+    /* The <h1>'s default top margin (0.67em at 2em), hoisted up here so
+       #contact lines up with the top of the name */
+    margin: 1.34em 0 1em 0;
+    h1 {
+        grid-area: name;
+        margin-top: 0;
+    }
+    #contact {
+        grid-area: contact;
+        /* Line up the first line with the cap height of the <h1> */
+        margin-top: 0.4em;
+    }
+    #skills {
+        grid-area: skills;
         align-self: center;
     }
     @media (width < 540px) {
-        display: block;
-        p {
-            margin: 1em 0 1em 0;
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "name"
+            "contact"
+            "skills";
+        #contact {
+            margin-top: 0;
+        }
+        #skills {
+            margin: 1em 0;
         }
     }
 }
@@ -52,67 +66,59 @@
     p {
         display: contents;
     }
-    .fa {
-        min-width: 16px;
-        text-align: center;
-    }
-    ul {
-        display: flex;
-        flex-wrap: wrap;
-        list-style-type: none;
-        align-content: baseline;
-        margin: 0;
-        padding: 0;
-        li:not(:last-child)::after {
-            content: '•';
-            padding: 0 5px;
-        }
-    }
 }
-</style>
-<div id="bio">
-<div id="contact">
-
-*fa-solid fa-envelope* <tavianator@tavianator.com>
-*fa-solid fa-link* [tavianator.com](https://tavianator.com)
-*fa-brands fa-linkedin* [linkedin.com/in/tavianator](https://www.linkedin.com/in/tavianator)
-*fa-brands fa-github* [github.com/tavianator](https://github.com/tavianator/)
-*fa-solid fa-earth-americas*
-
-- Kitchener&ndash;Waterloo
-
-</div>
-
-Software developer interested in low-level, high-performance software across many domains, including operating systems, computer graphics, numerical computation, and machine learning/artificial intelligence.
-
-</div>
-
-<style>
-:root {
-    --pad: 20px;
+#skills ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    font-size: smaller;
+    & + ul {
+        /* 0.25em of the font-size: smaller parent */
+        margin-top: calc(0.25em * 1.2);
+    }
+    /* Flow like text, so long items can wrap mid-item */
+    li {
+        display: inline;
+    }
+    /* The space after the bullet comes from the whitespace between
+       <li>s; the one before it is non-breaking so lines never start
+       with a bullet */
+    li:not(:last-child)::after {
+        content: '\a0•';
+    }
+    /* "and more": trailing separator dots that fade out */
+    li:last-child::after {
+        content: '\a0•';
+        /* Room for the two fainter copies drawn by text-shadow */
+        padding-right: 1.5em;
+        text-shadow:
+            0.75em 0 color-mix(in srgb, var(--fg) 50%, transparent),
+            1.5em 0 color-mix(in srgb, var(--fg) 20%, transparent);
+    }
 }
 .content h2 {
     margin-top: 0.5em;
 }
-.tl {
-    display: grid;
+.entries {
+    /* Don't collapse the last .entry's margin into the next <h2>'s */
+    display: flow-root;
 }
-.tli {
-    padding-left: var(--pad);
+.entry {
+    padding-left: var(--indent, 0px);
     border-bottom: 1px dashed var(--icons);
-    border-left: 2px solid var(--fg);
     break-inside: avoid;
     &.current {
         @media not print {
             background-color: var(--quote-bg);
             padding-top: 1em;
-            p {
-                margin-right: 1em;
-            }
+            padding-right: 1em;
+            /* The logo gutter already has room on the left */
+            padding-left: max(var(--indent, 0px), 1em);
         }
     }
     &:not(:first-of-type) {
-        padding-top: 1em;
+        /* Match the 1em margin of the font-size: smaller <p> above */
+        padding-top: calc(1em / 1.2);
     }
     &:last-child {
         margin-bottom: 1em;
@@ -124,222 +130,137 @@ Software developer interested in low-level, high-performance software across man
         margin-top: 0;
         font-size: smaller;
     }
-    .tlh p {
+    .entry-head p {
         font-size: inherit;
         text-align: left;
+        margin-bottom: 0.5em;
     }
-    time {
-        position: relative;
-        svg {
-            position: absolute;
-            top: 0;
-            width: 16px;
-            height: 100%;
-            z-index: 1;
-            overflow: visible;
-            left: calc(-1px - var(--pad));
-            line {
-                stroke: var(--fg);
-                stroke-width: 2px;
-                stroke-linecap: round;
-            }
-            circle {
-                stroke: var(--fg);
-                stroke-width: 2px;
-                fill: var(--bg);
-            }
+    .entry-head:last-child p {
+        /* Match the 1em margin of the font-size: smaller description <p>s */
+        margin-bottom: calc(1em / 1.2);
+    }
+    /* Author lists look bad justified */
+    .pubs & p {
+        text-align: left;
+    }
+    /* Short separator between multiple roles at the same place */
+    .entry-head ~ .entry-head::before {
+        content: '';
+        display: block;
+        width: 1.25in;
+        border-top: 2px dotted var(--icons);
+        margin: 0 auto 0.5em auto;
+    }
+}
+.entries:has(.logo) {
+    --pad: 20px;
+    /* As tall as the company + title lines (2 × mdbook's 1.45em <p>
+       line-height), on screen and in print */
+    --logo-h: 2.9em;
+    --logo-w: calc(var(--logo-h) * 4 / 3);
+    /* Inset everything by 1em to match the padding of .current */
+    --indent: calc(1em + var(--logo-w) + var(--pad));
+    /* On phones, only the header goes beside the logo */
+    @media (width < 540px) {
+        --indent: 0px;
+        .logo {
+            margin-left: 0;
+            margin-right: var(--pad);
+        }
+        /* Wrap long titles beside the logo, not under it */
+        .logo + .entry-head {
+            display: flow-root;
         }
     }
 }
-#skills {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-        "educ  prof"
-        "phd   skills"
-        "bmath langs";
-    grid-auto-flow: column;
-    column-gap: calc(2 * var(--pad));
-    .col {
-        display: contents;
-        &:last-child {
-            text-align: right;
-        }
+.logo {
+    /* Hang the logo in the left gutter */
+    float: left;
+    width: var(--logo-w);
+    height: var(--logo-h);
+    margin-left: calc(-1 * (var(--logo-w) + var(--pad)));
+    mask: center/contain no-repeat luminance;
+    background: currentColor;
+    /* The masks are luminance-based, so light themes need inverted images */
+    &.shop {
+        mask-image: url(./resume/shop.svg);
+        html:is(.light, .rust) & { mask-image: url(./resume/shop-light.svg); }
     }
-    ul {
-        display: flex;
-        flex-wrap: wrap;
-        list-style-type: none;
-        align-content: baseline;
-        justify-content: end;
-        padding-left: calc(var(--pad) - 16px);
-        &:first-of-type {
-            margin-top: 0;
-        }
-        li::before {
-            content: '•';
-            padding: 0 5px;
-        }
+    &.tahoma {
+        mask-image: url(./resume/tahoma.png);
+        html:is(.light, .rust) & { mask-image: url(./resume/tahoma-light.png); }
     }
-    @media (width < 540px) {
-        grid-template-columns: 1fr;
-        grid-template-areas:
-            "educ"
-            "phd"
-            "bmath"
-            "prof"
-            "skills"
-            "langs";
-        .col:last-child {
-            text-align: left;
-        }
-        ul {
-            justify-content: start;
-        }
+    &.uw {
+        mask-image: url(./resume/uw.png);
+        html:is(.light, .rust) & { mask-image: url(./resume/uw-light.png); }
     }
-    @media only print {
-        ul {
-            padding-left: 4em;
-        }
+    &.msft {
+        mask-image: url(./resume/msft.svg);
+        html:is(.light, .rust) & { mask-image: url(./resume/msft-light.svg); }
+    }
+    &.maluuba {
+        mask-image: url(./resume/maluuba.png);
+        html:is(.light, .rust) & { mask-image: url(./resume/maluuba-light.png); }
+    }
+    &.uofc {
+        mask-image: url(./resume/uofc.webp);
+        html:is(.light, .rust) & { mask-image: url(./resume/uofc-light.webp); }
     }
 }
 </style>
-<script type="postproc">
-// Draw lines from the <time> tags to the timeline
-for (const time of document.querySelectorAll(".tl time")) {
-    var svg = document.createElement("svg");
-    var line = document.createElement("line");
-    line.setAttribute("x1", "0%");
-    line.setAttribute("y1", "50%");
-    line.setAttribute("x2", "100%");
-    line.setAttribute("y2", "50%");
-    svg.append(line);
-    var circle = document.createElement("circle");
-    circle.setAttribute("cx", "0%");
-    circle.setAttribute("cy", "50%");
-    circle.setAttribute("r", "4");
-    svg.append(circle);
-    time.append(svg);
-}
-</script>
-<div id="skills" class="tl">
 
-<div class="col">
+<div id="bio">
+<div id="contact">
 
-## Education
-
-<div class="tli">
-<div class="tlh">
-
-**PhD, Computer Science**  
-[University of Waterloo](https://uwaterloo.ca/)  
-<time>*2020&ndash;Present*</time>
+*fa-solid fa-envelope* <tavianator@tavianator.com>
+*fa-solid fa-link* [tavianator.com](https://tavianator.com)
+*fa-brands fa-linkedin* [linkedin.com/in/tavianator](https://www.linkedin.com/in/tavianator)
+*fa-brands fa-github* [github.com/tavianator](https://github.com/tavianator/)
+*fa-solid fa-earth-americas* Kitchener&ndash;Waterloo
+*fa-solid fa-graduation-cap* BMath CS, UWaterloo
 
 </div>
-</div>
 
-<div class="tli">
-<div class="tlh">
+# Tavian Barnes
 
-**BMath, Computer Science**  
-<small>**Combinatorics & Optimization Minor**</small>  
-[University of Waterloo](https://uwaterloo.ca/)  
-<time>*2009&ndash;2014*</time>
+<div id="skills">
 
-</div>
-</div>
-</div>
-
-<div class="col">
-
-## Proficiencies
-
-- Performance analysis
-- Optimization
-- Systems
-- Kernels
+- AI Agents
+- Machine Learning
+- Cloud Infrastructure
+- Performance Optimization
+- Operating Systems
 - Compilers
 - Concurrency
-- Machine learning
 
-<!-- break -->
+<!-- -->
 
 - C
 - C++
 - Rust
 - Python
 - Ruby
+- Bash
+- TypeScript
 - Java
 - C&sharp;
-- JavaScript
-- TypeScript
-- Haskell
-- Agda
-- x86-64, ARM assembly
-- Bash
+- Assembly
 
 </div>
+
 </div>
 
+## Experience
 
-## Work Experience
+<div class="entries">
+<div class="entry current">
 
-<style>
-.tl {
-    --pad: 20px;
-}
-.tli .logo {
-    width: 60px;
-    height: 45px;
-    float: right;
-    margin-left: var(--pad);
-    mask: center/contain no-repeat luminance;
-    background: currentColor;
-    --shop-logo: url(./resume/shop.svg);
-    --tahoma-logo: url(./resume/tahoma.png);
-    --uw-logo: url(./resume/uw.png);
-    --msft-logo: url(./resume/msft.svg);
-    --maluuba-logo: url(./resume/maluuba.png);
-    --uofc-logo: url(./resume/uofc.webp);
-}
-html.light, html.rust {
-    .tli .logo {
-        --shop-logo: url(./resume/shop-light.svg);
-        --tahoma-logo: url(./resume/tahoma-light.png);
-        --uw-logo: url(./resume/uw-light.png);
-        --msft-logo: url(./resume/msft-light.svg);
-        --maluuba-logo: url(./resume/maluuba-light.png);
-        --uofc-logo: url(./resume/uofc-light.webp);
-    }
-}
-#tahoma-logo {
-    mask-image: var(--tahoma-logo);
-}
-#shop-logo {
-    mask-image: var(--shop-logo);
-}
-#uw-logo {
-    mask-image: var(--uw-logo);
-}
-#msft-logo {
-    mask-image: var(--msft-logo);
-}
-#maluuba-logo {
-    mask-image: var(--maluuba-logo);
-}
-#uofc-logo {
-    mask-image: var(--uofc-logo);
-}
-</style>
-<div class="tl">
-<div class="tli current">
+<div class="logo shop"></div>
 
-<div class="logo" id="shop-logo"></div>
+<div class="entry-head">
 
-<div class="tlh">
-
-**Staff Engineer**  
-[Shopify](https://www.shopify.com/)  
-<time>*2025&ndash;Present*</time>
+**[Shopify](https://www.shopify.com/)**  
+Staff Engineer *(2025&ndash;Present)*
 
 </div>
 
@@ -347,46 +268,51 @@ Core contributor to Shopify's AI agent platform that powers [Sidekick](https://w
 I'm focused on improving the performance, quality, and capabilities of the platform, working at every layer from the language runtime itself to the web server, load balancer, and fine-tuned models, as well as collaborating directly with major LLM vendors.
 
 </div>
-<div class="tli current">
+<div class="entry current">
 
-<div class="logo" id="tahoma-logo"></div>
+<div class="logo tahoma"></div>
 
-<div class="tlh">
+<div class="entry-head">
 
-**Strategic Advisor**  
-[Tahoma AI](https://www.tahoma.io/)  
-<time>*2026&ndash;Present*</time>
+**[Tahoma AI](https://www.tahoma.io/)**  
+Strategic Advisor *(2026&ndash;Present)*
 
 </div>
 
 Advising Tahoma AI on how to adopt, adapt, and apply frontier AI research into a system that streamlines revenue cycle management.
 
 </div>
-<div class="tli">
+<div class="entry">
 
-<div class="logo" id="uw-logo"></div>
+<div class="logo uw"></div>
 
-<div class="tlh">
+<div class="entry-head">
 
-**Sessional Lecturer**  
-[University of Waterloo](https://uwaterloo.ca/)  
-<time>*2024*</time>
+**[University of Waterloo](https://uwaterloo.ca/)**  
+Sessional Lecturer *(2024)*
 
 </div>
 
 Taught a section of [CS 350 - Operating Systems](https://student.cs.uwaterloo.ca/~cs350/F24/), a required third-year Computer Science course, for the Fall 2024 term.
 Devised lecture materials, assignments, and examinations in collaboration with the instructional team.
 
+<div class="entry-head">
+
+Graduate Researcher *(2020&ndash;2025)*
+
 </div>
-<div class="tli">
 
-<div class="logo" id="msft-logo"></div>
+Conducted research in the [Reliable Computer Systems](https://rcs.uwaterloo.ca/) lab, contributing to the Aurora Single Level Store (SOSP '21) and AutoCPA, a system for continuous profiling, analysis, and optimization.
 
-<div class="tlh">
+</div>
+<div class="entry">
 
-**Senior Software Development Engineer**  
-[Microsoft Research](https://www.microsoft.com/en-us/research/lab/microsoft-research-montreal/)  
-<time>*2017&ndash;2019*</time>
+<div class="logo msft"></div>
+
+<div class="entry-head">
+
+**[Microsoft Research](https://www.microsoft.com/en-us/research/lab/microsoft-research-montreal/)**  
+Senior Software Development Engineer *(2017&ndash;2019)*
 
 </div>
 
@@ -395,15 +321,14 @@ Built the initial prototype of [SmartFind](https://techcommunity.microsoft.com/b
 Contributed to the [Hybrid Reward Architecture](https://www.microsoft.com/en-us/research/project/hybrid-reward-architecture/) paper&mdash;the first AI technique to beat the Atari 2600 game *Ms. Pac-Man*, and [TextWorld](https://www.microsoft.com/en-us/research/project/textworld/)&mdash;an RL environment for text-based games.
 
 </div>
-<div class="tli">
+<div class="entry">
 
-<div class="logo" id="maluuba-logo"></div>
+<div class="logo maluuba"></div>
 
-<div class="tlh">
+<div class="entry-head">
 
-**Senior Software Engineering Developer**  
-[Maluuba](https://en.wikipedia.org/wiki/Maluuba)  
-<time>*2012&ndash;2017*</time>
+**[Maluuba](https://en.wikipedia.org/wiki/Maluuba)**  
+Senior Software Engineering Developer *(2013&ndash;2017)*
 
 </div>
 
@@ -411,67 +336,77 @@ Led the development of our virtual personal assistant framework, using state-of-
 This product was deployed to millions of customers through partnerships with leading smartphone and smart TV makers.
 In 2017, Maluuba was acquired by Microsoft, and became a new Microsoft Research lab specializing in deep learning, language understanding, dialogue systems, and reinforcement learning.
 
-</div>
-<div class="tli">
+<div class="entry-head">
 
-<div class="logo" id="uofc-logo"></div>
-
-<div class="tlh">
-
-**Web Developer**  
-[University of Calgary](https://ucalgary.ca/)  
-<time>*2008&ndash;2011*</time>
+Senior Android Developer *(2012&ndash;2013)*
 
 </div>
 
-Worked on the Drupal front-end of UNITIS, an information system that manages people, groups, and assets for departments and faculties at the university.
-UNITIS powered the campus-wide staff directory, as well as many department webpages including the Department of Mathematics and Statistics.
+</div>
+<div class="entry">
+
+<div class="logo uofc"></div>
+
+<div class="entry-head">
+
+**[University of Calgary](https://ucalgary.ca/)**  
+Web Developer *(2008&ndash;2011)*
 
 </div>
 </div>
+</div>
 
+## Education
+
+<div class="entries">
+<div class="entry">
+
+<div class="logo uw"></div>
+
+<div class="entry-head">
+
+**[University of Waterloo](https://uwaterloo.ca/)**  
+BMath, Computer Science *(2009&ndash;2014)*  
+<small>Combinatorics & Optimization Minor</small>
+
+</div>
+</div>
+</div>
 
 ## Publications
 
-<div class="tl">
-<div class="tli">
+<div class="entries pubs">
+<div class="entry">
 
 [**The Aurora Single Level Store Operating System**](https://dl.acm.org/doi/10.1145/3477132.3483563)  
-Emil Tsalapatis, Ryan Hancock, Tavian Barnes, Ali José Mashtizadeh  
-<time>*2021*</time>.
-In *Proceedings of the ACM SIGOPS 28th Symposium on Operating Systems Principles*.
-Association for Computing Machinery, New York, NY, USA, 788–803.
+Emil Tsalapatis, Ryan Hancock, **Tavian Barnes**, Ali José Mashtizadeh  
+*[SOSP 2021](https://sosp2021.mpi-sws.org/)*
 
 </div>
-<div class="tli">
+<div class="entry">
 
 [**TextWorld: A Learning Environment for Text-based Games**](https://arxiv.org/abs/1806.11532)  
-Marc-Alexandre Côté, Ákos Kádár, Xingdi Yuan, Ben Kybartas, Tavian Barnes, Emery Fine, Jasmine Moore, Ruo Yu Tao, Matthew Hausknecht, Layla El Asri, Mahmoud Adada, Wendy Tay, Adam Trischler  
-<time>*2018*</time>.
-In *Computer Games, 7th Workshop, CGW 2018, Held in Conjunction with the 27th International Conference on Artificial Intelligence, IJCAI 2018, Stockholm, Sweden, July 13, 2018, Revised Selected Papers*.
-Springer Nature Switzerland, Cham, Switzerland, 41-75.
+Marc-Alexandre Côté, Ákos Kádár, Xingdi Yuan, Ben Kybartas, **Tavian Barnes**, Emery Fine, Jasmine Moore, Ruo Yu Tao, Matthew Hausknecht, Layla El Asri, Mahmoud Adada, Wendy Tay, Adam Trischler  
+*[CGW@IJCAI 2018](https://dblp.org/db/conf/ijcai/cgw2018.html)*
 
 </div>
-<div class="tli">
+<div class="entry">
 
 [**Hybrid Reward Architecture for Reinforcement Learning**](https://dl.acm.org/doi/10.5555/3295222.3295291)  
-Harm van Seijen, Mehdi Fatemi, Joshua Romoff, Romain Laroche, Tavian Barnes, Jeffrey Tsang  
-<time>*2017*</time>.
-In *Proceedings of the 31st International Conference on Neural Information Processing Systems*.
-Curran Associates Inc., Red Hook, NY, USA, 5398–5408.
+Harm van Seijen, Mehdi Fatemi, Joshua Romoff, Romain Laroche, **Tavian Barnes**, Jeffrey Tsang  
+*[NeurIPS 2017](https://neurips.cc/Conferences/2017)*
 
 </div>
 </div>
-
 
 ## Patents
 
-<div class="tl">
-<div class="tli">
+<div class="entries pubs">
+<div class="entry">
 
 [**Method and system for classifying queries**](https://patents.google.com/patent/US10467259B2/) (US10467259B2)  
-Kaheer Suleman, Jing He, Tavian Barnes  
-<time>*2015*</time>
+Kaheer Suleman, Jing He, **Tavian Barnes**  
+*2015*
 
 </div>
 </div>
