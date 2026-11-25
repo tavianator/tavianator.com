@@ -139,6 +139,11 @@ for await (const file of files) {
             script.remove();
         });
 
+    // Remove self-links from filenames attached to code blocks
+    // so mdbook's toc.js doesn't add them to the sidebar.
+    document.querySelectorAll("main h4:has(+ pre) > a.header:first-child")
+        .forEach(a => a.replaceWith(...a.childNodes));
+
     document.querySelectorAll("nav.nav-wrapper, nav.nav-wide-wrapper")
         .forEach(nav => nav.remove());
 
