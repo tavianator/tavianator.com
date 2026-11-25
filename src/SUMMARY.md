@@ -7,6 +7,9 @@
   - [acap](projects/acap.md)
   - [bistring](projects/bistring.md)
 
+- [2026]()
+  - [Tidy translucent typedefs](2026/translucent_2.md)
+
 - [2025]()
   - [Sneaky git commits](2025/sneaky.md)
   - [Taking the C preprocessor to Church](2025/cpp_church.md)

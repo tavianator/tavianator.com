@@ -11,7 +11,7 @@ Currently a Staff Engineer at [Shopify], I've previously worked at the [Universi
 
 Check out some of the [projects](projects/index.html) I'm working on, or read some of the highlights from my blog (the full archive is in the sidebar):
 
-- [Sneaky git commits](2025/sneaky.md)&emsp;**&larr; new post**
+- [Tidy translucent typedefs](2026/translucent_2.md)&emsp;**&larr; new post**
 - [Ray/Bounding Box Intersections](2022/ray_box_boundary.md)
 - [A quick trick for faster naïve matrix multiplication](2016/matrix_multiply.md)
 - [Exact Bounding Boxes for Spheres/Ellipsoids](2014/ellipsoid_bounding_boxes.md)

@@ -4,6 +4,7 @@
 
 *fa-regular fa-clock* *time-2023-09-27*
 *fa-solid fa-user* Tavian Barnes
+[Part 2 *fa-solid fa-circle-chevron-right*](../2026/translucent_2.md)
 
 </div>
 
